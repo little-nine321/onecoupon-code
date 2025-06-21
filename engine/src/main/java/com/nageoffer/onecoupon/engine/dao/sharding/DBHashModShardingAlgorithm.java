@@ -35,6 +35,7 @@
 package com.nageoffer.onecoupon.engine.dao.sharding;
 
 import cn.hutool.core.lang.Singleton;
+import cn.hutool.core.util.StrUtil;
 import lombok.Getter;
 import org.apache.shardingsphere.infra.util.exception.ShardingSpherePreconditions;
 import org.apache.shardingsphere.sharding.api.sharding.standard.PreciseShardingValue;
@@ -44,6 +45,7 @@ import org.apache.shardingsphere.sharding.exception.algorithm.sharding.ShardingA
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Properties;
 
 /**
@@ -86,7 +88,10 @@ public final class DBHashModShardingAlgorithm implements StandardShardingAlgorit
     public void init(Properties props) {
         this.props = props;
         shardingCount = getShardingCount(props);
-        Singleton.put(this);
+        Object businessTag = props.get("business-tag");
+        if (Objects.nonNull(businessTag) && StrUtil.isNotBlank(businessTag.toString())) {
+            Singleton.put(businessTag.toString(), this);
+        }
     }
 
     private int getShardingCount(final Properties props) {
